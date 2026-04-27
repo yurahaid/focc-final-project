@@ -1,0 +1,22 @@
+name: prefect-aws-demo
+prefect-version: "3.6.28"
+
+# Run `prefect deploy` with $ACCOUNT_ID and $REGION exported, e.g.:
+#   export ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+#   export REGION=us-east-1
+#   prefect deploy --all
+# Prefect resolves {{ $VAR }} from the shell environment at deploy time.
+
+deployments:
+  - name: hello-flow-deployment
+    entrypoint: hello_flow.py:hello_flow
+    work_pool:
+      name: ecs-flow-pool
+      job_variables:
+        image: "{{ $ACCOUNT_ID }}.dkr.ecr.{{ $REGION }}.amazonaws.com/prefect-aws/prefect:demo-hello-flow"
+    # Code is baked into the image at /opt/prefect/flows/.
+    # set_working_directory points the flow runner at the right path.
+    pull:
+      - prefect.deployments.steps.set_working_directory:
+          directory: /opt/prefect/flows
+    schedules: []
